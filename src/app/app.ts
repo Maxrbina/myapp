@@ -1,5 +1,6 @@
-import { Component, signal } from '@angular/core';
+import { Component, signal, inject, OnInit } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { Api, Products } from './services/api';
 
 @Component({
   selector: 'app-root',
@@ -7,14 +8,29 @@ import { RouterOutlet } from '@angular/router';
   templateUrl: './app.html',
   styleUrl: './app.css'
 })
-export class App {
-  protected readonly title = signal('my-shop');
-  name = "Maxim";
-  age = 20;
-  productos = [
-    { id:1, name: 'manzana' },
-    { id:2, name: 'pera' },
-    { id:3, name: 'banana' }
-  ];
+export class App implements OnInit {
+  ngOnInit(): void {
+    this.getProducts();
+  }
 
+  protected readonly title = signal('eshop');
+  private readonly apiService = inject(Api);
+  productList = signal<Products[]>([]);
+
+  getProducts() {
+    this.apiService.getProducts().subscribe({
+      next: (data) => {
+        this.productList.set(data);
+        console.log(data);
+      },
+      error: (err) => console.error('Error en GET:', err)
+    });
+  }
+
+  deleteProduct(id: number) {
+    this.apiService.deleteProduct(id).subscribe({
+      next: () => this.getProducts(),
+      error: (err) => console.error('Error en DELETE:', err)
+    });
+  }
 }
